@@ -2,13 +2,10 @@ const API_PRIORITY_KEY = 'api_priority';
 const HISTORY_KEY = 'video_history';
 const MAX_HISTORY = 10;  // 最多保存10条历史记录
 const FAVORITES_KEY = 'video_favorites';
-const QUALITY_KEY = 'video_quality';
-const SPEED_KEY = 'video_speed';
-const SOURCE_KEY = 'video_source';
+
 const SHORTCUTS_KEY = 'shortcuts_enabled';
 const THEME_KEY = 'theme_name';
-const DANMU_KEY = 'danmu_enabled';
-const DANMU_SPEED = 5000; // 弹幕速度（毫秒）
+
 const STATS_KEY = 'play_statistics';
 const VIDEO_INFO_KEY = 'video_info';
 
@@ -71,19 +68,16 @@ document.addEventListener('DOMContentLoaded', function() {
     const videoUrlInput = document.getElementById('videoUrl');
     const parseButton = document.getElementById('parseButton');
     const videoPlayer = document.getElementById('videoPlayer');
+    let lastUrl = ''; // 添加lastUrl变量声明
 
     // 初始化主题选择器
     initThemeSelector();
 
-    // 更新 API_LIST，恢复原来的顺序
+    // 更新 API_LIST，使用新的线路配置
     const API_LIST = [
-        'https://jx.playerjy.com/?url=',           // 已确认可用的API放第一位
-        'https://jx.xmflv.com/?url=',             // 已确认可用的API放第二位
-        'https://jx.aidouer.net/?url=',            // 备用线路1
-        'https://api.jiexi.la/?url=',              // 备用线路2
-        'https://jx.xmflv.com/?url=',              // 保留原来稳定的线路
-        'https://jx.quankan.app/?url=',            // 保留原来稳定的线路
-        'https://okjx.cc/?url='                    // 保留原来稳定的线路
+        { url: 'https://jx.xmflv.com/?url=', name: '线路1 - xmflv', desc: '稳定，支持全屏' },
+        { url: 'https://jx.playerjy.com/?url=', name: '线路2 - playerjy', desc: '高速稳定' },
+        { url: 'https://jx.playerjy.com/?url=', name: '线路3 - playerjy备用', desc: '备用线路' }
     ];
     
     // 根据设备类型选择初始 API
@@ -97,6 +91,16 @@ document.addEventListener('DOMContentLoaded', function() {
 
     parseButton.addEventListener('click', handleParse);
     videoPlayer.addEventListener('error', handleVideoError);
+    
+    // 添加清除内容按钮事件
+    document.getElementById('clearInput').addEventListener('click', () => {
+        videoUrlInput.value = '';
+        videoUrlInput.focus();
+        showMessage('已清除输入内容', 'success');
+    });
+    
+    // 初始化线路选择器
+    initApiSelector();
     videoPlayer.addEventListener('load', function() {
         try {
             if (videoPlayer.contentWindow) {
@@ -163,7 +167,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (isMobileDevice()) {
             currentApiIndex = 1;  // 设置为播放源2
             const api = API_LIST[currentApiIndex];
-            const parseUrl = `${api}${videoUrl}`;
+            const parseUrl = `${api.url}${videoUrl}`;
             videoPlayer.src = parseUrl;
             showLoading(false);
             return;
@@ -178,7 +182,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         const api = API_LIST[currentApiIndex];
-        const parseUrl = `${api}${videoUrl}`;
+        const parseUrl = `${api.url}${videoUrl}`;
         
         videoPlayer.src = parseUrl;
         showLoading(false);
@@ -242,7 +246,8 @@ document.addEventListener('DOMContentLoaded', function() {
     function updateApiStatus() {
         const statusEl = document.getElementById('apiStatus');
         if (statusEl) {
-            statusEl.textContent = `当前使用播放源: ${currentApiIndex + 1}/${API_LIST.length}`;
+            const currentApi = API_LIST[currentApiIndex];
+            statusEl.textContent = `当前使用: ${currentApi.name} (${currentApi.desc})`;
         }
     }
 
@@ -402,111 +407,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // 清晰度选项
-    const QUALITY_OPTIONS = [
-        { value: 'auto', label: '自动' },
-        { value: '1080p', label: '1080P' },
-        { value: '720p', label: '720P' },
-        { value: '480p', label: '480P' }
-    ];
 
-    // 播放速度选项
-    const SPEED_OPTIONS = [
-        { value: '0.5', label: '0.5x' },
-        { value: '0.75', label: '0.75x' },
-        { value: '1.0', label: '1.0x' },
-        { value: '1.25', label: '1.25x' },
-        { value: '1.5', label: '1.5x' },
-        { value: '2.0', label: '2.0x' }
-    ];
 
-    // 视频源选项
-    const SOURCE_OPTIONS = [
-        { value: 'auto', label: '自动选择' },
-        { value: 'qq', label: '腾讯视频' },
-        { value: 'iqiyi', label: '爱奇艺' },
-        { value: 'youku', label: '优酷' },
-        { value: 'mgtv', label: '芒果TV' }
-    ];
 
-    // 初始化清晰度选择器
-    function initQualitySelector() {
-        const qualitySelector = document.getElementById('qualitySelector');
-        QUALITY_OPTIONS.forEach(option => {
-            const optionEl = document.createElement('option');
-            optionEl.value = option.value;
-            optionEl.textContent = option.label;
-            qualitySelector.appendChild(optionEl);
-        });
-
-        // 加载上次选择的清晰度
-        const savedQuality = localStorage.getItem(QUALITY_KEY) || 'auto';
-        qualitySelector.value = savedQuality;
-
-        qualitySelector.addEventListener('change', function() {
-            const quality = this.value;
-            localStorage.setItem(QUALITY_KEY, quality);
-            if (videoPlayer.src) {
-                // 重新加载当前视频
-                tryParseVideo(lastUrl);
-            }
-        });
-    }
-
-    // 初始化播放速度选择器
-    function initSpeedSelector() {
-        const speedSelector = document.getElementById('speedSelector');
-        SPEED_OPTIONS.forEach(option => {
-            const optionEl = document.createElement('option');
-            optionEl.value = option.value;
-            optionEl.textContent = option.label;
-            speedSelector.appendChild(optionEl);
-        });
-
-        const savedSpeed = localStorage.getItem(SPEED_KEY) || '1.0';
-        speedSelector.value = savedSpeed;
-
-        speedSelector.addEventListener('change', function() {
-            const speed = this.value;
-            localStorage.setItem(SPEED_KEY, speed);
-            setVideoSpeed(speed);
-        });
-    }
-
-    // 初始化视频源选择器
-    function initSourceSelector() {
-        const sourceSelector = document.getElementById('sourceSelector');
-        SOURCE_OPTIONS.forEach(option => {
-            const optionEl = document.createElement('option');
-            optionEl.value = option.value;
-            optionEl.textContent = option.label;
-            sourceSelector.appendChild(optionEl);
-        });
-
-        const savedSource = localStorage.getItem(SOURCE_KEY) || 'auto';
-        sourceSelector.value = savedSource;
-
-        sourceSelector.addEventListener('change', function() {
-            const source = this.value;
-            localStorage.setItem(SOURCE_KEY, source);
-            if (videoPlayer.src) {
-                tryParseVideo(lastUrl);
-            }
-        });
-    }
-
-    // 设置视频放速度
-    function setVideoSpeed(speed) {
-        try {
-            const video = videoPlayer.contentWindow.document.querySelector('video');
-            if (video) {
-                video.playbackRate = parseFloat(speed);
-                showMessage(`播放速度已设置为 ${speed}x`, 'success');
-            }
-        } catch (e) {
-            console.error('设置播放速度失败:', e);
-        }
-    }
 
     // 添加高级控制功能
     document.getElementById('refreshPlayer').addEventListener('click', () => {
@@ -729,119 +632,7 @@ document.addEventListener('DOMContentLoaded', function() {
         return names[theme] || theme;
     }
 
-    // 弹幕功能
-    let danmuEnabled = localStorage.getItem(DANMU_KEY) !== 'false';
-    const danmuContainer = document.querySelector('.danmu-container');
-    const danmuToggle = document.getElementById('toggleDanmu');
 
-    function initDanmu() {
-        updateDanmuUI();
-        
-        // 监听全屏变化
-        document.addEventListener('fullscreenchange', () => {
-            if (document.fullscreenElement) {
-                // 全屏时确保弹幕容器存在
-                try {
-                    const iframe = document.getElementById('videoPlayer');
-                    const iframeDoc = iframe.contentWindow.document;
-                    if (!iframeDoc.querySelector('.danmu-container')) {
-                        sendDanmu(); // 这会创建弹幕容器
-                    }
-                } catch(e) {
-                    console.log('全屏弹幕初始化失败:', e);
-                }
-            }
-        });
-
-        danmuToggle.addEventListener('click', () => {
-            danmuEnabled = !danmuEnabled;
-            localStorage.setItem(DANMU_KEY, danmuEnabled);
-            updateDanmuUI();
-            showMessage(`弹幕已${danmuEnabled ? '开启' : '关闭'}`, 'success');
-        });
-
-        document.getElementById('sendDanmu').addEventListener('click', sendDanmu);
-        document.getElementById('danmuText').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                sendDanmu();
-            }
-        });
-    }
-
-    function updateDanmuUI() {
-        danmuContainer.style.display = danmuEnabled ? 'flex' : 'none';
-        danmuToggle.textContent = `弹幕${danmuEnabled ? '开启' : '关闭'}`;
-    }
-
-    function sendDanmu() {
-        if (!danmuEnabled) return;
-
-        const text = document.getElementById('danmuText').value.trim();
-        if (!text) return;
-
-        try {
-            const iframe = document.getElementById('videoPlayer');
-            const iframeDoc = iframe.contentWindow.document;
-            
-            // 确保 iframe 中有弹幕容器
-            let danmuContainer = iframeDoc.querySelector('.danmu-container');
-            if (!danmuContainer) {
-                danmuContainer = iframeDoc.createElement('div');
-                danmuContainer.className = 'danmu-container';
-                danmuContainer.style.cssText = `
-                    position: absolute;
-                    top: 0;
-                    left: 0;
-                    right: 0;
-                    bottom: 0;
-                    pointer-events: none;
-                    z-index: 999999;
-                `;
-                iframeDoc.body.appendChild(danmuContainer);
-
-                // 添加弹幕样式
-                const style = iframeDoc.createElement('style');
-                style.textContent = `
-                    .danmu {
-                        position: absolute;
-                        white-space: nowrap;
-                        color: #fff;
-                        text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
-                        font-size: 20px;
-                        pointer-events: none;
-                        z-index: 999999;
-                        animation: danmuMove 8s linear;
-                    }
-                    @keyframes danmuMove {
-                        from { transform: translateX(100%); }
-                        to { transform: translateX(-100%); }
-                    }
-                `;
-                iframeDoc.head.appendChild(style);
-            }
-
-            const danmu = iframeDoc.createElement('div');
-            danmu.className = 'danmu';
-            danmu.textContent = text;
-
-            // 随机垂直位置
-            const top = Math.random() * 80; // 使用百分比
-            danmu.style.top = `${top}%`;
-
-            danmuContainer.appendChild(danmu);
-
-            // 动画结束后移除弹幕
-            danmu.addEventListener('animationend', () => {
-                danmu.remove();
-            });
-
-            // 清空输入框
-            document.getElementById('danmuText').value = '';
-
-        } catch(e) {
-            console.log('发送弹幕失败:', e);
-        }
-    }
 
     // 视频信息提取功能
     async function extractVideoInfo(url) {
@@ -908,13 +699,46 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    // 初始化线路选择器
+    function initApiSelector() {
+        const apiSelector = document.getElementById('apiSelector');
+        
+        // 添加线路选项
+        API_LIST.forEach((api, index) => {
+            const option = document.createElement('option');
+            option.value = index;
+            option.textContent = `${api.name} - ${api.desc}`;
+            apiSelector.appendChild(option);
+        });
+        
+        // 加载上次选择的线路
+        const savedApiIndex = localStorage.getItem(API_PRIORITY_KEY);
+        if (savedApiIndex !== null) {
+            const index = parseInt(savedApiIndex);
+            if (index >= 0 && index < API_LIST.length) {
+                apiSelector.value = index;
+                currentApiIndex = index;
+            }
+        }
+        
+        // 线路选择事件
+        apiSelector.addEventListener('change', function() {
+            const selectedValue = this.value;
+            if (selectedValue === 'auto') {
+                currentApiIndex = isMobile() ? 1 : 0;
+                showMessage('已切换到自动选择模式', 'success');
+            } else {
+                currentApiIndex = parseInt(selectedValue);
+                localStorage.setItem(API_PRIORITY_KEY, currentApiIndex.toString());
+                showMessage(`已切换到${API_LIST[currentApiIndex].name}`, 'success');
+            }
+            updateApiStatus();
+        });
+    }
+
     // 初始化所有功能
-    initQualitySelector();
-    initSpeedSelector();
-    initSourceSelector();
     initShortcuts();
-    initTheme();
-    initDanmu();
+    initThemeSelector();
     updateStatsUI();
 
     // 添加一个函数来处理遮罩层的显示和隐藏

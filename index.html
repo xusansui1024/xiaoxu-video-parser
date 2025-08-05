@@ -45,10 +45,80 @@
             transition: border-color 0.3s ease;
             box-sizing: border-box;
         }
+        .input-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        #videoUrl {
+            flex: 1;
+            padding: 12px;
+            background-color: #e3f2fd;
+            border: 2px solid #a8d5bb;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+        
         #videoUrl:focus {
             outline: none;
             border-color: #4CAF50;
         }
+        
+        .clear-button {
+            padding: 12px 16px;
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .clear-button:hover {
+            background-color: #d32f2f;
+        }
+        
+        .api-selector-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background-color: #f8faf9;
+            border-radius: 8px;
+            border: 1px solid #d0e6d9;
+        }
+        
+        .api-selector-group label {
+            font-weight: 500;
+            color: #2c4a3c;
+            white-space: nowrap;
+        }
+        
+        .api-selector {
+            flex: 2;
+            padding: 10px 15px;
+            border: 2px solid #a8d5bb;
+            border-radius: 6px;
+            background-color: white;
+            color: #2c4a3c;
+            font-size: 14px;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+        
+        .api-selector:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+
         #parseButton {
             width: 100%;
             padding: 12px 24px;
@@ -269,6 +339,33 @@
                 width: 95%;
             }
             
+            .input-container {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .clear-button {
+                width: 100%;
+                padding: 10px;
+                font-size: 14px;
+            }
+            
+            .api-selector-group {
+                flex-direction: column;
+                gap: 8px;
+                padding: 10px;
+            }
+            
+            .api-selector-group label {
+                text-align: center;
+            }
+            
+            .api-selector {
+                width: 100%;
+                padding: 10px;
+                font-size: 14px;
+            }
+            
             h1 {
                 font-size: 22px;
             }
@@ -435,50 +532,11 @@
             color: #d32f2f;
         }
         
-        .quality-selector {
-            padding: 12px;
-            border: 2px solid #a8d5bb;
-            border-radius: 6px;
-            background-color: white;
-            color: #2c4a3c;
-            font-size: 16px;
-            cursor: pointer;
-            transition: border-color 0.3s ease;
-        }
+
         
-        .quality-selector:focus {
-            outline: none;
-            border-color: #4CAF50;
-        }
+
         
-        .quality-selector option {
-            padding: 8px;
-        }
-        
-        @media (max-width: 768px) {
-            .quality-selector {
-                padding: 8px;
-                font-size: 14px;
-            }
-        }
-        
-        .speed-selector,
-        .source-selector {
-            padding: 12px;
-            border: 2px solid #a8d5bb;
-            border-radius: 6px;
-            background-color: white;
-            color: #2c4a3c;
-            font-size: 16px;
-            cursor: pointer;
-            transition: border-color 0.3s ease;
-        }
-        
-        .advanced-controls {
-            display: flex;
-            gap: 10px;
-            margin-top: 15px;
-        }
+
         
         .control-button {
             padding: 8px 16px;
@@ -555,46 +613,9 @@
             color: #e0e0e0;
         }
         
-        .dark-theme .quality-selector,
-        .dark-theme .speed-selector,
-        .dark-theme .source-selector {
-            background-color: #2d2d2d;
-            border-color: #4d4d4d;
-            color: #e0e0e0;
-        }
+
         
-        /* 弹幕样式 */
-        .danmu-container {
-            margin: 10px 0;
-            display: flex;
-            gap: 10px;
-        }
-        
-        .danmu-input {
-            flex: 1;
-            padding: 8px 12px;
-            border: 2px solid #a8d5bb;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-        
-        .danmu-send {
-            padding: 8px 16px;
-            background-color: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-        
-        .danmu {
-            position: absolute;
-            white-space: nowrap;
-            color: #fff;
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
-            font-size: 20px;
-            pointer-events: none;
-        }
+
         
         .theme-selector {
             display: flex;
@@ -881,17 +902,7 @@
                 gap: 8px;
             }
             
-            .quality-selector,
-            .speed-selector,
-            .source-selector {
-                flex: 1;
-                min-width: 120px;
-            }
-            
-            .advanced-controls {
-                flex-wrap: wrap;
-                gap: 8px;
-            }
+
             
             .theme-selector {
                 width: 100%;
@@ -926,16 +937,9 @@
             }
             
             #parseButton,
-            #addToFavorites,
-            .quality-selector,
-            .speed-selector,
-            .source-selector {
+            #addToFavorites {
                 width: 100%;
                 margin-bottom: 8px;
-            }
-            
-            .advanced-controls {
-                flex-direction: column;
             }
             
             .control-button {
@@ -954,18 +958,7 @@
                 width: 100%;
             }
             
-            .danmu-container {
-                flex-direction: column;
-                gap: 8px;
-            }
-            
-            .danmu-input {
-                width: 100%;
-            }
-            
-            .danmu-send {
-                width: 100%;
-            }
+
             
             .shortcuts-tip ul {
                 columns: 1;
@@ -1294,7 +1287,10 @@
         </div>
         <h1>🎬 小徐视频解析工具</h1>
         <div class="input-group">
-            <input type="text" id="videoUrl" placeholder="请输入视频链接（支持腾讯、爱奇艺、优酷、芒果TV）">
+            <div class="input-container">
+                <input type="text" id="videoUrl" placeholder="请输入视频链接（支持腾讯、爱奇艺、优酷、芒果TV）">
+                <button id="clearInput" class="clear-button">清除内容</button>
+            </div>
             <div class="button-group">
                 <button id="parseButton">解析播放</button>
                 <button id="addToFavorites" class="favorite-button">收藏</button>
@@ -1302,6 +1298,13 @@
                 <button id="fullScreen" class="control-button">全屏播放</button>
                 <button id="clearCache" class="control-button warning">清除缓存</button>
             </div>
+            <div class="api-selector-group">
+                <label for="apiSelector">选择线路:</label>
+                <select id="apiSelector" class="api-selector">
+                    <option value="auto">自动选择</option>
+                </select>
+            </div>
+
             <div id="apiStatus" class="api-status"></div>
             <div class="theme-selector">
                 <button type="button" class="theme-button" data-theme="light">🌞</button>
@@ -1317,6 +1320,7 @@
         </div>
         <div id="message" class="message"></div>
         <iframe id="videoPlayer" allowfullscreen allow="autoplay; fullscreen"></iframe>
+
         <div class="history-container">
             <h3>观看历史</h3>
             <div id="historyList" class="history-list"></div>
